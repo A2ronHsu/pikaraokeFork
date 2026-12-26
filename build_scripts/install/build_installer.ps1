@@ -1,6 +1,8 @@
 Param(
     # Defaults to the version in pikaraoke/version.py
-    [string]$Version = ""
+    [string]$Version = "",
+    # Optional path to a built .whl file to bundle inside the installer
+    [string]$WheelPath = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -41,7 +43,15 @@ if (!$Version) {
 Write-Host "Building version: $Version" -ForegroundColor Yellow
 
 # 3. Compile
-& $iscc "/DAppVersion=$Version" $issPath
+$isccArgs = @("/DAppVersion=$Version")
+if ($WheelPath) {
+    $resolvedWheel = (Resolve-Path $WheelPath).Path
+    $wheelName = Split-Path -Leaf $resolvedWheel
+    Write-Host "Bundling wheel: $resolvedWheel" -ForegroundColor Yellow
+    $isccArgs += "/DWheelFile=$resolvedWheel"
+    $isccArgs += "/DWheelName=$wheelName"
+}
+& $iscc @isccArgs $issPath
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed with exit code $LASTEXITCODE" }
 
 $output = Join-Path $repoRoot "dist\PiKaraoke-$Version-setup.exe"

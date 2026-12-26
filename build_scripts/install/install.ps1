@@ -3,7 +3,8 @@ Param(
     [switch]$NoConfirm = $false,
     [switch]$Local = $false,
     [switch]$NoShortcuts = $false,
-    [string]$ExePathOutFile = ""
+    [string]$ExePathOutFile = "",
+    [string]$WheelPath = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -100,7 +101,10 @@ $uvPackages = uv tool list | Out-String
 
 # 6. install pikaraoke with uv
 $wasInstalled = $uvPackages -match "pikaraoke"
-if ($wasInstalled) {
+if ($WheelPath) {
+    Write-Host "Installing pikaraoke from bundled wheel..." -ForegroundColor Yellow
+    uv tool install --force --reinstall $WheelPath
+} elseif ($wasInstalled) {
     Write-Host "Upgrading pikaraoke via uv..." -ForegroundColor Yellow
     if ($Local) {
         uv tool install --force .

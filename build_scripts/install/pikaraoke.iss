@@ -47,6 +47,9 @@ Name: "headlessicon"; Description: "Create a headless (server only) shortcut"; G
 [Files]
 ; dontcopy: install.ps1 runs before the file copy step, from {tmp}.
 Source: "install.ps1"; Flags: dontcopy
+#ifdef WheelFile
+Source: "{#WheelFile}"; Flags: dontcopy
+#endif
 Source: "uninstall.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\pikaraoke\static\icons\logo.ico"; DestDir: "{app}"; Flags: ignoreversion
 
@@ -122,6 +125,10 @@ begin
   { -File passes arguments as literal strings, so switches must be bare tokens. }
   Params := '-NoProfile -ExecutionPolicy Bypass -File "' + ScriptPath + '"' +
             ' -NoConfirm -NoShortcuts -ExePathOutFile "' + ExeOutFile + '"';
+#ifdef WheelFile
+  ExtractTemporaryFile('{#WheelName}');
+  Params := Params + ' -WheelPath "' + ExpandConstant('{tmp}\{#WheelName}') + '"';
+#endif
 
   WizardForm.StatusLabel.Caption :=
     'Installing ffmpeg, deno and PiKaraoke. This can take several minutes...';
