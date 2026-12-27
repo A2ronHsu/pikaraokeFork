@@ -54,14 +54,14 @@ Source: "uninstall.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\pikaraoke\static\icons\logo.ico"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\{#AppName}"; Filename: "{code:GetExePath}"; IconFilename: "{app}\logo.ico"; Check: HaveExe
-Name: "{group}\{#AppName} (headless)"; Filename: "{code:GetExePath}"; Parameters: "--headless"; IconFilename: "{app}\logo.ico"; Check: HaveExe
-Name: "{autodesktop}\{#AppName}"; Filename: "{code:GetExePath}"; IconFilename: "{app}\logo.ico"; Tasks: desktopicon; Check: HaveExe
-Name: "{autodesktop}\{#AppName} (headless)"; Filename: "{code:GetExePath}"; Parameters: "--headless"; IconFilename: "{app}\logo.ico"; Tasks: headlessicon; Check: HaveExe
+Name: "{group}\{#AppName}"; Filename: "{code:GetGuiExePath}"; IconFilename: "{app}\logo.ico"; Check: HaveExe
+Name: "{group}\{#AppName} (headless)"; Filename: "{code:GetGuiExePath}"; Parameters: "--headless"; IconFilename: "{app}\logo.ico"; Check: HaveExe
+Name: "{autodesktop}\{#AppName}"; Filename: "{code:GetGuiExePath}"; IconFilename: "{app}\logo.ico"; Tasks: desktopicon; Check: HaveExe
+Name: "{autodesktop}\{#AppName} (headless)"; Filename: "{code:GetGuiExePath}"; Parameters: "--headless"; IconFilename: "{app}\logo.ico"; Tasks: headlessicon; Check: HaveExe
 
 [Run]
 ; Via Explorer: a child of Setup would inherit Setup's PATH, captured before winget ran.
-Filename: "{win}\explorer.exe"; Parameters: """{code:GetExePath}"""; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent; Check: HaveExe
+Filename: "{win}\explorer.exe"; Parameters: """{code:GetGuiExePath}"""; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent; Check: HaveExe
 
 [Code]
 
@@ -102,6 +102,18 @@ end;
 function GetExePath(Param: String): String;
 begin
   Result := PikaraokeExe;
+end;
+
+{ Windowless GUI entry point so shortcuts do not open a terminal window. }
+function GetGuiExePath(Param: String): String;
+var
+  GuiExe: String;
+begin
+  GuiExe := ExtractFilePath(PikaraokeExe) + 'pikaraoke-gui.exe';
+  if FileExists(GuiExe) then
+    Result := GuiExe
+  else
+    Result := PikaraokeExe;
 end;
 
 { Mirrors the script's console output onto the wizard and the setup log. }

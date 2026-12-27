@@ -380,6 +380,7 @@ class DownloadManager:
             errors="replace",
             bufsize=1,  # Line buffered
             env=env,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
         _use_spare_capacity(process)
 

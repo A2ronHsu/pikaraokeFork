@@ -51,6 +51,9 @@ translations = [
 [project.scripts]
 pikaraoke = "pikaraoke.cli:main"
 
+[project.gui-scripts]
+pikaraoke-gui = "pikaraoke.cli:gui_main"
+
 [project.urls]
 Homepage = "https://github.com/vicwomg/pikaraoke"
 Repository = "https://github.com/vicwomg/pikaraoke"

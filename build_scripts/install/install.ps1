@@ -162,11 +162,14 @@ if ($NoShortcuts) {
                 @{ Name = "PiKaraoke (headless)"; Args = "--headless" }
             )
 
+            $shortcutTarget = Join-Path ([System.IO.Path]::GetDirectoryName($pikaraokeExe)) "pikaraoke-gui.exe"
+            if (!(Test-Path $shortcutTarget)) { $shortcutTarget = $pikaraokeExe }
+
             foreach ($config in $shortcutConfigs) {
                 $sName = $config.Name
                 $shortcutPath = Join-Path $desktopPath "$sName.lnk"
                 $shortcut = $WScriptShell.CreateShortcut($shortcutPath)
-                $shortcut.TargetPath = $pikaraokeExe
+                $shortcut.TargetPath = $shortcutTarget
                 $shortcut.Arguments = $config.Args
                 $shortcut.WorkingDirectory = [System.IO.Path]::GetDirectoryName($pikaraokeExe)
                 if ($iconFound) {
