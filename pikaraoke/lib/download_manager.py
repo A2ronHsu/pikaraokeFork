@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import subprocess
 import uuid
 from queue import Queue
@@ -367,14 +368,18 @@ class DownloadManager:
             the one yt-dlp printed after moving the finished file, or None if no such
             line was seen; a retry across clients emits one per attempt, so the last wins.
         """
-        # Use Popen to capture output in real-time
+        # Force UTF-8 I/O in yt-dlp so non-ASCII titles (e.g. Chinese) don't get
+        # emitted in the Windows OEM code page (CP950/Big5) and crash readline().
+        env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
         process = subprocess.Popen(
             cmd,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             bufsize=1,  # Line buffered
-            universal_newlines=True,
+            env=env,
         )
         _use_spare_capacity(process)
 

@@ -281,7 +281,8 @@ def get_search_results(query: str) -> list[SearchResult]:
     cmd = ytdlp_command() + ["-j", "--no-playlist", "--flat-playlist", yt_search]
     logging.debug(f"yt-dlp search command: {' '.join(cmd)}")
     try:
-        output = subprocess.check_output(cmd).decode("utf-8", "ignore")
+        env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+        output = subprocess.check_output(cmd, env=env).decode("utf-8", "ignore")
         logging.debug(f"Search results: {output}")
         results = []
         for line in output.split("\n"):

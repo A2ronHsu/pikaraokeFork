@@ -25,7 +25,9 @@ jobs:
           uv tool install --force --reinstall --from "$wheel" pikaraoke
 
       - name: Install Inno Setup
-        run: choco install innosetup -y --no-progress
+        # Pin 6.6.1: Inno Setup 6.7+ enables RedirectionGuard by default, which blocks
+        # uv from traversing its managed Python symlinks in %APPDATA%\uv\python (os error 448).
+        run: choco install innosetup --version=6.6.1 -y --no-progress
 
       - name: Build Windows installer
         run: |
