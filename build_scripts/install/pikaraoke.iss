@@ -104,11 +104,14 @@ begin
   Result := PikaraokeExe;
 end;
 
-{ Mirrors the script's console output onto the wizard. }
+{ Mirrors the script's console output onto the wizard and the setup log. }
 procedure OnInstallOutput(const S: String; const Error, FirstLine: Boolean);
 begin
   if Trim(S) <> '' then
+  begin
+    Log(S);
     WizardForm.StatusLabel.Caption := Copy(Trim(S), 1, 100);
+  end;
 end;
 
 { Runs during ssInstall so [Icons] can point at an executable that now exists. }

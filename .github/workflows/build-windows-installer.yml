@@ -19,6 +19,11 @@ jobs:
       - name: Build fork wheel
         run: uv build --wheel --out-dir dist_wheel
 
+      - name: Verify wheel installs via uv tool on Windows
+        run: |
+          $wheel = (Get-ChildItem dist_wheel\*.whl | Select-Object -First 1).FullName
+          uv tool install --force --reinstall --from "$wheel" pikaraoke
+
       - name: Install Inno Setup
         run: choco install innosetup -y --no-progress
 

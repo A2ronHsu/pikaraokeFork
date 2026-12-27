@@ -102,8 +102,8 @@ $uvPackages = uv tool list | Out-String
 # 6. install pikaraoke with uv
 $wasInstalled = $uvPackages -match "pikaraoke"
 if ($WheelPath) {
-    Write-Host "Installing pikaraoke from bundled wheel..." -ForegroundColor Yellow
-    uv tool install --force --reinstall $WheelPath
+    Write-Host "Installing pikaraoke from bundled wheel: $WheelPath" -ForegroundColor Yellow
+    uv tool install --force --reinstall --from "$WheelPath" pikaraoke
 } elseif ($wasInstalled) {
     Write-Host "Upgrading pikaraoke via uv..." -ForegroundColor Yellow
     if ($Local) {
